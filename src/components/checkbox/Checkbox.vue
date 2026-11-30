@@ -27,6 +27,7 @@ const {
   invalid = false,
   reverse = false,
   maxWidth = false,
+  standalone = false,
 } = defineProps<{
   label?: string;
   description?: string;
@@ -40,6 +41,7 @@ const {
   invalid?: boolean;
   reverse?: boolean;
   maxWidth?: boolean;
+  standalone?: boolean;
 }>();
 const attrs = useAttrs();
 const id = toRef(() => attrs.id as string | undefined);
@@ -55,79 +57,97 @@ const checkboxId = toRef(() => {
 const labelId = toRef(() => `${checkboxId.value}-label`);
 const descriptionId = toRef(() => `${checkboxId.value}-description`);
 // Read parent attributes and slot presence on each render.
+function hasDescription() {
+  return !standalone && Boolean(description || hasSlot("description"));
+}
 function describedBy() {
   const ids = [attrs["aria-describedby"] as string | undefined];
-  if (description || hasSlot("description")) ids.push(descriptionId.value);
+  if (hasDescription()) ids.push(descriptionId.value);
   return ids.filter(Boolean).join(" ") || undefined;
 }
 function labelledBy() {
   return [attrs["aria-labelledby"], labelId.value].filter(Boolean).join(" ");
 }
-const itemClasses = computed(() => [
-  "checkbox-item",
-  {
-    "control-item-divider": divider,
-    "control-item-reverse": reverse,
-    "component-max-width": maxWidth,
-  },
-]);
+function indicatorBindings() {
+  const shared = {
+    ...attrs,
+    id: checkboxId.value,
+    "aria-describedby": describedBy(),
+    "aria-invalid": invalid || (attrs["aria-invalid"] as InputHTMLAttributes["aria-invalid"]),
+  };
+  if (readonly) {
+    return {
+      ...shared,
+      role: "checkbox",
+      "aria-readonly": "true",
+      "aria-disabled": "true",
+      tabindex: 0,
+      "aria-checked": indeterminate ? "mixed" : checked,
+      "aria-labelledby": labelledBy(),
+    };
+  }
+  return { ...shared, type: "checkbox", value, checked, disabled, required };
+}
+// Standalone read-only checkboxes use a span wrapper: a label cannot label a span indicator.
+const wrapperTag = computed(() => {
+  if (!standalone) return "div";
+  return readonly ? "span" : "label";
+});
+const wrapperClasses = computed(() =>
+  standalone
+    ? ["checkbox-standalone", { "component-max-width": maxWidth }]
+    : [
+        "checkbox-item",
+        {
+          "control-item-divider": divider,
+          "control-item-reverse": reverse,
+          "component-max-width": maxWidth,
+        },
+      ],
+);
 watchEffect(() => {
   if (input.value && "indeterminate" in input.value) input.value.indeterminate = indeterminate;
 });
 </script>
 
 <template>
-  <div :class="itemClasses">
-    <div class="control-item-assets-container">
-      <input
-        v-if="!readonly"
-        ref="input"
-        v-bind="attrs"
-        :id="checkboxId"
-        class="control-item-indicator"
-        type="checkbox"
-        :value="value"
-        :checked="checked"
-        :disabled="disabled"
-        :required="required"
-        :aria-describedby="describedBy()"
-        :aria-invalid="invalid || (attrs['aria-invalid'] as InputHTMLAttributes['aria-invalid'])"
-      />
-      <span
-        v-else
-        ref="input"
-        v-bind="attrs"
-        :id="checkboxId"
-        class="control-item-indicator"
-        role="checkbox"
-        aria-readonly="true"
-        aria-disabled="true"
-        tabindex="0"
-        :aria-checked="indeterminate ? 'mixed' : checked"
-        :aria-labelledby="labelledBy()"
-        :aria-describedby="describedBy()"
-        :aria-invalid="invalid || (attrs['aria-invalid'] as InputHTMLAttributes['aria-invalid'])"
-      />
-    </div>
-    <div class="control-item-text-container">
+  <component :is="wrapperTag" :class="wrapperClasses">
+    <template v-if="standalone">
       <component
-        :is="readonly ? 'span' : 'label'"
-        :id="labelId"
-        class="control-item-label"
-        :class="{ 'is-required': required }"
-        :for="readonly ? undefined : checkboxId"
-        ><slot name="label">{{ label }}</slot></component
+        :is="readonly ? 'span' : 'input'"
+        ref="input"
+        class="control-item-indicator"
+        v-bind="indicatorBindings()"
+      />
+      <span :id="labelId" class="visually-hidden"
+        ><slot name="label">{{ label }}</slot></span
       >
-      <p
-        v-if="description || hasSlot('description')"
-        :id="descriptionId"
-        class="control-item-description"
-      >
-        <slot name="description">{{ description }}</slot>
-      </p>
-    </div>
-    <div v-if="hasSlot('asset')" class="control-item-assets-container">
-      <slot name="asset" />
-    </div>
-  </div>
+    </template>
+    <template v-else>
+      <div class="control-item-assets-container">
+        <component
+          :is="readonly ? 'span' : 'input'"
+          ref="input"
+          class="control-item-indicator"
+          v-bind="indicatorBindings()"
+        />
+      </div>
+      <div class="control-item-text-container">
+        <component
+          :is="readonly ? 'span' : 'label'"
+          :id="labelId"
+          class="control-item-label"
+          :class="{ 'is-required': required }"
+          :for="readonly ? undefined : checkboxId"
+          ><slot name="label">{{ label }}</slot></component
+        >
+        <p v-if="hasDescription()" :id="descriptionId" class="control-item-description">
+          <slot name="description">{{ description }}</slot>
+        </p>
+      </div>
+      <div v-if="hasSlot('asset')" class="control-item-assets-container">
+        <slot name="asset" />
+      </div>
+    </template>
+  </component>
 </template>

@@ -12,6 +12,7 @@ export type CheckboxElement = HTMLElement & {
   invalid: boolean;
   reverse: boolean;
   maxWidth: boolean;
+  standalone: boolean;
 };
 
 export type CheckboxConstructor = CustomElementConstructor & {

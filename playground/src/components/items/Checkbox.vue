@@ -25,6 +25,7 @@ const defaults = () => ({
   invalid: false,
   reverse: false,
   maxWidth: false,
+  standalone: false,
   asset: false,
   descriptionSlot: false,
 });
@@ -38,6 +39,7 @@ const booleanControls = [
   "invalid",
   "reverse",
   "maxWidth",
+  "standalone",
 ] as const;
 const attributeName = (name: string) =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -126,6 +128,7 @@ function updateChecked(event: Event) {
             :invalid="state.invalid"
             :reverse="state.reverse"
             :max-width="state.maxWidth"
+            :standalone="state.standalone"
             :aria-describedby="state.invalid ? 'checkboxItemPreview-error' : undefined"
           >
             <template v-if="state.asset" #asset><SvgIcon name="search" /></template>
@@ -147,6 +150,7 @@ function updateChecked(event: Event) {
             :invalid="state.invalid"
             :reverse="state.reverse"
             :max-width="state.maxWidth"
+            :standalone="state.standalone"
             :aria-describedby="state.invalid ? 'checkboxItemPreview-error' : undefined"
             @change="updateChecked"
           >
@@ -279,6 +283,12 @@ function updateChecked(event: Event) {
             <td>boolean</td>
             <td>false</td>
             <td>Applies component-max-width to the item.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>standalone</code></th>
+            <td>boolean</td>
+            <td>false</td>
+            <td>Renders a checkbox-standalone control with a visually hidden accessible label.</td>
           </tr>
         </tbody>
       </table>
