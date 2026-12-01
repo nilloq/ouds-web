@@ -18,6 +18,10 @@ import { OudsButton } from "@nilloq/ouds-web/vue";
 
 Use the same pattern for the other components by importing their `Ouds…` component from the Vue entry point. For individual imports, use the matching subpath, such as `@nilloq/ouds-web/vue/button` or `@nilloq/ouds-web/vue/select`. Vue is an optional peer dependency, required only when using this API. Load OUDS Web CSS in the consuming app.
 
+The Vue form components (`OudsTextInput`, `OudsTextArea`, `OudsSelect`, `OudsCheckbox`, `OudsRadio`, and `OudsSwitch`) declare their field props. Text inputs, text areas, and selects include `label`, `invalid`, `error-text`, and `outlined` (`loading` is available on `OudsTextInput` and `OudsSelect`). Native form control attributes are also typed and forwarded. Enable `"vueCompilerOptions": { "strictTemplates": true }` in your app's TypeScript configuration to catch unknown props such as `:eror-text` during Vue/Nuxt type checking.
+
+For all Vue form components listed above, `class` and `style` apply to the outer wrapper. Other attributes, including `id`, `name`, and ARIA attributes, are forwarded to the native control.
+
 ## Web components (custom elements)
 
 Custom elements can be used without a framework. They render in the light DOM so the page's OUDS stylesheet can style their native HTML. Vue is bundled into the custom element build, so consumers do not need to install or use Vue.

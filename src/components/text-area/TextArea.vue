@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { toRef, computed, useAttrs, useId, useSlots } from "vue";
+import { toRef, computed, useAttrs, useId, useSlots, type StyleValue } from "vue";
+import type { TextAreaProps } from "./text-area.types.js";
 
 defineOptions({ inheritAttrs: false });
 
@@ -17,23 +18,14 @@ const {
   required = false,
   invalid = false,
   maxWidth = false,
-} = defineProps<{
-  label?: string;
-  placeholder?: string;
-  helperText?: string;
-  errorText?: string;
-  helperLink?: string;
-  helperLinkHref?: string;
-  value?: string;
-  outlined?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  required?: boolean;
-  invalid?: boolean;
-  maxWidth?: boolean;
-}>();
+} = defineProps<TextAreaProps>();
 
 const attrs = useAttrs();
+// Keep layout attributes on the component wrapper and native attributes on the control.
+function controlAttrs() {
+  const { class: _class, style: _style, ...forwarded } = attrs;
+  return forwarded;
+}
 const id = toRef(() => attrs.id as string | undefined);
 const slots = useSlots();
 const generatedId = useId();
@@ -60,13 +52,13 @@ const textAreaContainerClasses = computed(() => [
 </script>
 
 <template>
-  <div :class="textAreaClasses">
+  <div :class="[textAreaClasses, attrs.class]" :style="attrs.style as StyleValue">
     <div :class="textAreaContainerClasses">
       <label :id="labelId" :for="inputId" :class="{ 'is-required': required }">
         <slot name="label">{{ label }}</slot>
       </label>
       <textarea
-        v-bind="attrs"
+        v-bind="controlAttrs()"
         :id="inputId"
         class="text-area-field"
         :placeholder="placeholder || ' '"

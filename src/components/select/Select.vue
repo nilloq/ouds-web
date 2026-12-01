@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { toRef, computed, useAttrs, useId, useSlots, type SelectHTMLAttributes } from "vue";
+import {
+  toRef,
+  computed,
+  useAttrs,
+  useId,
+  useSlots,
+  type SelectHTMLAttributes,
+  type StyleValue,
+} from "vue";
+
+import type { SelectProps } from "./select.types.js";
 
 defineOptions({ inheritAttrs: false });
 
@@ -17,23 +27,14 @@ const {
   invalid = false,
   maxWidth = false,
   loading = false,
-} = defineProps<{
-  label?: string;
-  options?: { label: string; value: string }[];
-  helperText?: string;
-  errorText?: string;
-  helperLink?: string;
-  helperLinkHref?: string;
-  value?: string;
-  outlined?: boolean;
-  disabled?: boolean;
-  required?: boolean;
-  invalid?: boolean;
-  maxWidth?: boolean;
-  loading?: boolean;
-}>();
+} = defineProps<SelectProps>();
 
 const attrs = useAttrs();
+// Keep layout attributes on the component wrapper and native attributes on the control.
+function controlAttrs() {
+  const { class: _class, style: _style, ...forwarded } = attrs;
+  return forwarded;
+}
 const id = toRef(() => attrs.id as string | undefined);
 const slots = useSlots();
 const generatedId = useId();
@@ -62,14 +63,14 @@ const fieldClasses = computed(() => ["select-input-field", { "loading-indetermin
 </script>
 
 <template>
-  <div :class="selectClasses">
+  <div :class="[selectClasses, attrs.class]" :style="attrs.style as StyleValue">
     <div :class="containerClasses">
       <slot name="leading-icon" />
       <label :id="labelId" :for="selectId" :class="{ 'is-required': required }">
         <slot name="label">{{ label }}</slot>
       </label>
       <select
-        v-bind="attrs"
+        v-bind="controlAttrs()"
         :id="selectId"
         :aria-describedby="describedBy()"
         :aria-invalid="invalid || (attrs['aria-invalid'] as SelectHTMLAttributes['aria-invalid'])"

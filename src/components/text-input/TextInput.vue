@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { toRef, computed, useAttrs, useId, useSlots } from "vue";
+import { toRef, computed, useAttrs, useId, useSlots, type StyleValue } from "vue";
+import type { TextInputProps } from "./text-input.types.js";
 
 defineOptions({ inheritAttrs: false });
 
@@ -10,6 +11,7 @@ const {
   errorText = "",
   helperLink = "",
   helperLinkHref = "",
+  prefix = "",
   suffix = "",
   value = "",
   type = "text",
@@ -20,29 +22,12 @@ const {
   invalid = false,
   maxWidth = false,
   loading = false,
-} = defineProps<{
-  label?: string;
-  placeholder?: string;
-  helperText?: string;
-  errorText?: string;
-  helperLink?: string;
-  helperLinkHref?: string;
-  suffix?: string;
-  value?: string;
-  type?: string;
-  outlined?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  required?: boolean;
-  invalid?: boolean;
-  maxWidth?: boolean;
-  loading?: boolean;
-}>();
+} = defineProps<TextInputProps>();
 
 const attrs = useAttrs();
-const prefix = toRef(() => (attrs.prefix as string | undefined) || "");
-function inputAttrs() {
-  const { prefix: _prefix, ...forwarded } = attrs;
+// Keep layout attributes on the component wrapper and native attributes on the control.
+function controlAttrs() {
+  const { class: _class, style: _style, ...forwarded } = attrs;
   return forwarded;
 }
 const id = toRef(() => attrs.id as string | undefined);
@@ -77,7 +62,7 @@ const textInputFieldClasses = computed(() => [
 </script>
 
 <template>
-  <div :class="textInputClasses">
+  <div :class="[textInputClasses, attrs.class]" :style="attrs.style as StyleValue">
     <div :class="textInputContainerClasses">
       <slot name="leading-icon" />
       <label :id="labelId" :for="inputId" :class="{ 'is-required': required }">
@@ -90,7 +75,7 @@ const textInputFieldClasses = computed(() => [
         :data-bs-suffix="suffix || undefined"
       >
         <input
-          v-bind="inputAttrs()"
+          v-bind="controlAttrs()"
           :id="inputId"
           :type="type"
           :class="textInputFieldClasses"
@@ -105,7 +90,7 @@ const textInputFieldClasses = computed(() => [
       </div>
       <input
         v-else
-        v-bind="inputAttrs()"
+        v-bind="controlAttrs()"
         :id="inputId"
         :type="type"
         :class="textInputFieldClasses"

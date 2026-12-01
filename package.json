@@ -163,11 +163,12 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp build && vp build --config vite.vue.config.ts && vue-tsc --declaration --emitDeclarationOnly --noEmit false --outDir dist/types",
+    "build": "vp build && vp build --config vite.vue.config.ts && vue-tsc --declaration --emitDeclarationOnly --noEmit false --outDir dist/types --moduleResolution bundler --module esnext",
     "dev": "vp build --watch",
     "playground": "vp run build && vp dev --config playground/vite.config.ts",
     "test": "vp test",
     "check": "vp check && vue-tsc --noEmit",
+    "check:types": "vp run build && vue-tsc --noEmit -p tests/types/tsconfig.json",
     "prepublishOnly": "vp run build",
     "prepare": "vp config && vp run build"
   },

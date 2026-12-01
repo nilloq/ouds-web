@@ -1,2 +1,2 @@
 export { default as OudsSelect } from "../components/select/VueSelect.vue";
-export type { SelectElement } from "../components/select/select.types.js";
+export type { SelectElement, SelectProps } from "../components/select/select.types.js";

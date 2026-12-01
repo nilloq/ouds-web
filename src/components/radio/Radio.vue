@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { toRef, computed, inject, useAttrs, useId, type InputHTMLAttributes } from "vue";
+import {
+  toRef,
+  computed,
+  inject,
+  useAttrs,
+  useId,
+  type InputHTMLAttributes,
+  type StyleValue,
+} from "vue";
 import { useControlItemSlots } from "../shared/control-item-slots.js";
 import { radioElementIdKey } from "./radio.context.js";
+
+import type { RadioProps } from "./radio.types.js";
 
 defineOptions({ inheritAttrs: false });
 
@@ -20,23 +30,13 @@ const {
   invalid = false,
   reverse = false,
   maxWidth = false,
-} = defineProps<{
-  label?: string;
-  description?: string;
-  value?: string;
-  checked?: boolean;
-  disabled?: boolean;
-  required?: boolean;
-  divider?: boolean;
-  outlined?: boolean;
-  extraLabel?: string;
-  name?: string;
-  readonly?: boolean;
-  invalid?: boolean;
-  reverse?: boolean;
-  maxWidth?: boolean;
-}>();
+} = defineProps<RadioProps>();
 const attrs = useAttrs();
+// Keep layout attributes on the component wrapper and native attributes on the control.
+function controlAttrs() {
+  const { class: _class, style: _style, ...forwarded } = attrs;
+  return forwarded;
+}
 const id = toRef(() => attrs.id as string | undefined);
 const generatedId = useId();
 const elementId = inject(radioElementIdKey, undefined);
@@ -71,11 +71,11 @@ const itemClasses = computed(() => [
 </script>
 
 <template>
-  <div :class="itemClasses">
+  <div :class="[itemClasses, attrs.class]" :style="attrs.style as StyleValue">
     <div class="control-item-assets-container">
       <input
         v-if="!readonly"
-        v-bind="attrs"
+        v-bind="controlAttrs()"
         :id="radioId"
         class="control-item-indicator"
         type="radio"
@@ -89,7 +89,7 @@ const itemClasses = computed(() => [
       />
       <span
         v-else
-        v-bind="attrs"
+        v-bind="controlAttrs()"
         :id="radioId"
         class="control-item-indicator"
         role="radio"

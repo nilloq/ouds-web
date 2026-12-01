@@ -8,9 +8,12 @@ import {
   useId,
   watchEffect,
   type InputHTMLAttributes,
+  type StyleValue,
 } from "vue";
 import { useControlItemSlots } from "../shared/control-item-slots.js";
 import { checkboxElementIdKey } from "./checkbox.context.js";
+
+import type { CheckboxProps } from "./checkbox.types.js";
 
 defineOptions({ inheritAttrs: false });
 
@@ -28,22 +31,13 @@ const {
   reverse = false,
   maxWidth = false,
   standalone = false,
-} = defineProps<{
-  label?: string;
-  description?: string;
-  value?: string;
-  checked?: boolean;
-  disabled?: boolean;
-  required?: boolean;
-  divider?: boolean;
-  indeterminate?: boolean;
-  readonly?: boolean;
-  invalid?: boolean;
-  reverse?: boolean;
-  maxWidth?: boolean;
-  standalone?: boolean;
-}>();
+} = defineProps<CheckboxProps>();
 const attrs = useAttrs();
+// Keep layout attributes on the component wrapper and native attributes on the control.
+function controlAttrs() {
+  const { class: _class, style: _style, ...forwarded } = attrs;
+  return forwarded;
+}
 const id = toRef(() => attrs.id as string | undefined);
 const input = ref<HTMLInputElement | HTMLSpanElement>();
 const generatedId = useId();
@@ -70,7 +64,7 @@ function labelledBy() {
 }
 function indicatorBindings() {
   const shared = {
-    ...attrs,
+    ...controlAttrs(),
     id: checkboxId.value,
     "aria-describedby": describedBy(),
     "aria-invalid": invalid || (attrs["aria-invalid"] as InputHTMLAttributes["aria-invalid"]),
@@ -111,7 +105,11 @@ watchEffect(() => {
 </script>
 
 <template>
-  <component :is="wrapperTag" :class="wrapperClasses">
+  <component
+    :is="wrapperTag"
+    :class="[wrapperClasses, attrs.class]"
+    :style="attrs.style as StyleValue"
+  >
     <template v-if="standalone">
       <component
         :is="readonly ? 'span' : 'input'"
