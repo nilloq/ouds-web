@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<ChipProps>(), {
   variant: "filter",
   inputType: "checkbox",
   label: "Chip",
+  ariaLabel: "",
   checked: false,
   disabled: false,
   name: "",
@@ -40,7 +41,7 @@ watch(
 );
 
 function nativeAttrs() {
-  const { class: _class, style: _style, id: _id, ...forwarded } = attrs;
+  const { class: _class, style: _style, id: _id, "aria-label": _ariaLabel, ...forwarded } = attrs;
   return forwarded;
 }
 
@@ -52,42 +53,44 @@ function onChange(event: Event) {
 </script>
 
 <template>
-  <li
-    :class="['chip', `chip-${variant}`, attrs.class]"
+  <ul
+    :class="['chips-container', attrs.class]"
     :style="attrs.style"
-    :role="elementId ? 'presentation' : undefined"
+    :aria-label="ariaLabel || (variant === 'filter' ? 'Filter options' : 'Suggestions')"
   >
-    <template v-if="variant === 'filter'">
-      <input
+    <li :class="['chip', `chip-${variant}`]">
+      <template v-if="variant === 'filter'">
+        <input
+          v-bind="nativeAttrs()"
+          :id="inputId"
+          :type="inputType"
+          :name="name || undefined"
+          :value="value"
+          :checked="currentChecked"
+          :disabled="disabled"
+          @change="onChange"
+        />
+        <label :for="inputId" :class="['chip-interactive', { 'chip-icon': iconOnly }]">
+          <span :class="{ 'visually-hidden': iconOnly }">
+            <slot v-if="hasLabelSlot()" />
+            <template v-else>{{ label }}</template>
+          </span>
+          <slot name="icon" />
+        </label>
+      </template>
+      <button
+        v-else
         v-bind="nativeAttrs()"
-        :id="inputId"
-        :type="inputType"
-        :name="name || undefined"
-        :value="value"
-        :checked="currentChecked"
+        :class="['chip-interactive', { 'chip-icon': iconOnly }]"
+        type="button"
         :disabled="disabled"
-        @change="onChange"
-      />
-      <label :for="inputId" :class="['chip-interactive', { 'chip-icon': iconOnly }]">
+      >
+        <slot name="icon" />
         <span :class="{ 'visually-hidden': iconOnly }">
           <slot v-if="hasLabelSlot()" />
           <template v-else>{{ label }}</template>
         </span>
-        <slot name="icon" />
-      </label>
-    </template>
-    <button
-      v-else
-      v-bind="nativeAttrs()"
-      :class="['chip-interactive', { 'chip-icon': iconOnly }]"
-      type="button"
-      :disabled="disabled"
-    >
-      <slot name="icon" />
-      <span :class="{ 'visually-hidden': iconOnly }">
-        <slot v-if="hasLabelSlot()" />
-        <template v-else>{{ label }}</template>
-      </span>
-    </button>
-  </li>
+      </button>
+    </li>
+  </ul>
 </template>

@@ -42,6 +42,7 @@ const generatedCode = computed(() => {
   const tag = html ? "ouds-chip" : "OudsChip";
   const attrs = [
     `variant="${state.variant}"`,
+    `aria-label="${state.variant === "filter" ? "Filter by" : "Suggestions"}"`,
     `label="${escaped(state.label)}"`,
     ...(state.variant === "filter" ? [`input-type="${state.inputType}"`] : []),
     ...(state.variant === "filter"
@@ -60,11 +61,10 @@ const generatedCode = computed(() => {
       : '<template #icon><svg aria-hidden="true"><use href="/assets/img/solaris-icons-sprite.svg#star-favourite-fill" /></svg></template>'
     : "";
   const chip = `<${tag} ${attrs}>${icon}</${tag}>`;
-  const list = `<ul class="chips-container" aria-label="${state.variant === "filter" ? "Filter by" : "Suggestions"}">\n    ${chip}\n  </ul>`;
   if (html) {
-    return `<script type="module">\nimport { defineOudsChip } from "@nilloq/ouds-web/components/chip";\n\ndefineOudsChip();\n${scriptCloseTag}\n\n${list}`;
+    return `<script type="module">\nimport { defineOudsChip } from "@nilloq/ouds-web/components/chip";\n\ndefineOudsChip();\n${scriptCloseTag}\n\n${chip}`;
   }
-  return `<script setup>\n${state.variant === "filter" ? 'import { ref } from "vue";\n' : ""}import { OudsChip } from "@nilloq/ouds-web/vue";${state.variant === "filter" ? `\n\nconst selected = ref(${state.checked});` : ""}\n${scriptCloseTag}\n\n<template>\n  ${list}\n</template>`;
+  return `<script setup>\n${state.variant === "filter" ? 'import { ref } from "vue";\n' : ""}import { OudsChip } from "@nilloq/ouds-web/vue";${state.variant === "filter" ? `\n\nconst selected = ref(${state.checked});` : ""}\n${scriptCloseTag}\n\n<template>\n  ${chip}\n</template>`;
 });
 
 function onElementChecked(event: Event) {
@@ -92,41 +92,38 @@ function onElementChecked(event: Event) {
       @reset="Object.assign(state, defaults())"
     >
       <template #preview>
-        <ul
-          class="chips-container"
+        <OudsChip
+          v-if="codeDisplayMode === 'vue'"
+          v-model="state.checked"
+          :variant="state.variant"
+          :input-type="state.inputType"
+          :label="state.label"
+          :disabled="state.disabled"
+          :icon-only="state.iconOnly"
           :aria-label="state.variant === 'filter' ? 'Filter by' : 'Suggestions'"
         >
-          <OudsChip
-            v-if="codeDisplayMode === 'vue'"
-            v-model="state.checked"
-            :variant="state.variant"
-            :input-type="state.inputType"
-            :label="state.label"
-            :disabled="state.disabled"
-            :icon-only="state.iconOnly"
-          >
-            <template v-if="state.iconOnly" #icon>
-              <svg aria-hidden="true">
-                <use :href="`${svgSprite}#star-favourite-fill`" />
-              </svg>
-            </template>
-          </OudsChip>
-          <ouds-chip
-            v-else
-            :key="String(state.iconOnly)"
-            :variant="state.variant"
-            :input-type="state.inputType"
-            :label="state.label"
-            :checked="state.checked"
-            :disabled="state.disabled"
-            :icon-only="state.iconOnly"
-            @update:checked="onElementChecked"
-          >
-            <svg v-if="state.iconOnly" slot="icon" aria-hidden="true">
+          <template v-if="state.iconOnly" #icon>
+            <svg aria-hidden="true">
               <use :href="`${svgSprite}#star-favourite-fill`" />
             </svg>
-          </ouds-chip>
-        </ul>
+          </template>
+        </OudsChip>
+        <ouds-chip
+          v-else
+          :key="String(state.iconOnly)"
+          :variant="state.variant"
+          :input-type="state.inputType"
+          :label="state.label"
+          :checked="state.checked"
+          :disabled="state.disabled"
+          :icon-only="state.iconOnly"
+          :aria-label="state.variant === 'filter' ? 'Filter by' : 'Suggestions'"
+          @update:checked="onElementChecked"
+        >
+          <svg v-if="state.iconOnly" slot="icon" aria-hidden="true">
+            <use :href="`${svgSprite}#star-favourite-fill`" />
+          </svg>
+        </ouds-chip>
       </template>
       <template #controls>
         <div class="d-flex flex-column gap-small">
@@ -195,7 +192,7 @@ function onElementChecked(event: Event) {
         <code>default</code> replaces the label. <code>icon</code> appears after the filter label or
         before the suggestion label.
       </p>
-      <p>Place chips in a <code>ul.chips-container</code> with a descriptive accessible name.</p>
+      <p>Use<code>aria-label</code> to name the list.</p>
     </section>
     <section id="events">
       <h2>Events</h2>

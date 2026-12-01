@@ -23,7 +23,6 @@ export const OudsChip = class extends ChipElement {
 
   connectedCallback(): void {
     captureControlItemSlots(this);
-    this.setAttribute("role", "listitem");
     this.addEventListener("update:checked", this.onChecked);
     super.connectedCallback();
   }

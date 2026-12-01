@@ -5,6 +5,7 @@ export interface ChipProps {
   variant?: ChipVariant;
   inputType?: ChipInputType;
   label?: string;
+  ariaLabel?: string;
   checked?: boolean;
   disabled?: boolean;
   name?: string;
@@ -16,6 +17,7 @@ export type ChipElement = HTMLElement & {
   variant: ChipVariant;
   inputType: ChipInputType;
   label: string;
+  ariaLabel: string;
   checked: boolean;
   disabled: boolean;
   name: string;
