@@ -12,6 +12,7 @@ const {
   onColoredBg = false,
   disabled = false,
   loading = false,
+  loadingText = "Loading",
 } = defineProps<{
   type?: ButtonType;
   variant?: ButtonVariant;
@@ -22,6 +23,8 @@ const {
   onColoredBg?: boolean;
   disabled?: boolean;
   loading?: boolean;
+  /** Localized screen-reader loading announcement. */
+  loadingText?: string;
 }>();
 
 const attrs = useAttrs();
@@ -62,6 +65,6 @@ const buttonType = computed(() => (type === "submit" || type === "reset" ? type 
     >
       <circle class="loader-inner" cx="20" cy="20" r="17"></circle>
     </svg>
-    <span v-if="loading" role="status" class="visually-hidden">Loading</span>
+    <span v-if="loading" role="status" class="visually-hidden">{{ loadingText }}</span>
   </button>
 </template>

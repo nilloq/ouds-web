@@ -10,6 +10,7 @@ const {
   bullet = false,
   disabled = false,
   loading = false,
+  loadingText = "Loading",
 } = defineProps<{
   variant?: TagVariant;
   statusIcon?: boolean;
@@ -18,6 +19,8 @@ const {
   bullet?: boolean;
   disabled?: boolean;
   loading?: boolean;
+  /** Localized screen-reader loading announcement. */
+  loadingText?: string;
 }>();
 
 const categorical = computed(() => variant.startsWith("categorical-"));
@@ -40,7 +43,7 @@ const tagClasses = computed(() => [
       <svg viewBox="0 0 40 40" class="tag-loader" aria-hidden="true">
         <circle class="tag-loader-inner" cx="20" cy="20" r="15"></circle>
       </svg>
-      <span role="status" class="visually-hidden">Loading</span>
+      <span role="status" class="visually-hidden">{{ loadingText }}</span>
     </template>
     <span v-else-if="statusIcon && functional" class="tag-status-icon" aria-hidden="true"></span>
     <span v-else-if="bullet" class="tag-bullet" aria-hidden="true"></span>

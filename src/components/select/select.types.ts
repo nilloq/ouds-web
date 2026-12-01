@@ -5,6 +5,8 @@ export interface SelectProps {
   errorText?: string;
   helperLink?: string;
   helperLinkHref?: string;
+  /** Hidden text between the helper link and field label. Defaults to "on". */
+  helperLinkAria?: string;
   value?: string;
   outlined?: boolean;
   disabled?: boolean;
@@ -12,6 +14,8 @@ export interface SelectProps {
   invalid?: boolean;
   maxWidth?: boolean;
   loading?: boolean;
+  /** Localized screen-reader loading announcement. Defaults to "Loading". */
+  loadingText?: string;
 }
 
 export type SelectElement = HTMLElement & {
@@ -21,6 +25,7 @@ export type SelectElement = HTMLElement & {
   errorText: string;
   helperLink: string;
   helperLinkHref: string;
+  helperLinkAria: string;
   options: { label: string; value: string }[];
   value: string;
   outlined: boolean;
@@ -29,6 +34,7 @@ export type SelectElement = HTMLElement & {
   invalid: boolean;
   maxWidth: boolean;
   loading: boolean;
+  loadingText: string;
 };
 
 export type SelectConstructor = CustomElementConstructor & {

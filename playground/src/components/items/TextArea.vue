@@ -16,6 +16,7 @@ const helperText = ref("Share any additional details");
 const errorText = ref("");
 const helperLink = ref("");
 const helperLinkHref = ref("");
+const helperLinkAria = ref("on");
 const outlined = ref(false);
 const disabled = ref(false);
 const readonly = ref(false);
@@ -34,6 +35,7 @@ function reset() {
   errorText.value = "";
   helperLink.value = "";
   helperLinkHref.value = "";
+  helperLinkAria.value = "on";
   outlined.value = false;
   disabled.value = false;
   readonly.value = false;
@@ -55,6 +57,9 @@ const generatedCode = computed(() => {
     ...(errorText.value ? [`error-text="${escaped(errorText.value)}"`] : []),
     ...(helperLink.value ? [`helper-link="${escaped(helperLink.value)}"`] : []),
     ...(helperLinkHref.value ? [`helper-link-href="${escaped(helperLinkHref.value)}"`] : []),
+    ...(helperLinkAria.value !== "on"
+      ? [`helper-link-aria="${escaped(helperLinkAria.value)}"`]
+      : []),
     ...(outlined.value ? ["outlined"] : []),
     ...(disabled.value ? ["disabled"] : []),
     ...(readonly.value ? ["readonly"] : []),
@@ -111,6 +116,7 @@ function updateCustomElementValue(event: Event) {
           :error-text="errorText"
           :helper-link="helperLink"
           :helper-link-href="helperLinkHref"
+          :helper-link-aria="helperLinkAria"
           :outlined="outlined"
           :disabled="disabled"
           :readonly="readonly"
@@ -128,6 +134,7 @@ function updateCustomElementValue(event: Event) {
           :error-text="errorText"
           :helper-link="helperLink"
           :helper-link-href="helperLinkHref"
+          :helper-link-aria="helperLinkAria"
           :outlined="outlined"
           :disabled="disabled"
           :readonly="readonly"
@@ -142,6 +149,12 @@ function updateCustomElementValue(event: Event) {
 
       <template #controls>
         <div class="d-flex flex-column gap-small mb-small">
+          <OudsTextInput
+            v-model="helperLinkAria"
+            outlined
+            label="helper-link-aria"
+            helper-text="Hidden text between the helper link and field label. Default: on. Can be empty."
+          />
           <OudsTextInput v-model="label" outlined label="Label" placeholder="Text area" />
           <OudsTextInput
             v-model="maxlength"
@@ -296,6 +309,15 @@ function updateCustomElementValue(event: Event) {
               <td><code>boolean</code></td>
               <td><code>false</code></td>
               <td>Sets the textarea's invalid state and displays its error text or slot.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>helper-link-aria</code></th>
+              <td><code>string</code></td>
+              <td><code>on</code></td>
+              <td>
+                Hidden text between the helper link and field label. Can be empty. JavaScript
+                property: <code>helperLinkAria</code>.
+              </td>
             </tr>
           </tbody>
         </table>

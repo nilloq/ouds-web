@@ -29,6 +29,7 @@ const ariaLabel = ref("");
 const navigation = ref<ButtonNavigation | "">("");
 const disabled = ref(false);
 const loading = ref(false);
+const loadingText = ref("Loading");
 const iconOnly = ref(false);
 const expand = ref(false);
 const expanded = ref(false);
@@ -42,6 +43,9 @@ defineOudsButton();
 const scriptCloseTag = "</scr" + "ipt>";
 const iconMarkup = `\n<svg aria-hidden="true">\n  <use xlink:href="../../assets/img/solaris-icons-sprite.svg#thumb-up" />\n</svg>\n`;
 
+const escaped = (value: string) =>
+  value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+
 const customElementCode = computed(() => {
   const attrs = [
     `type="${type.value}"`,
@@ -54,6 +58,7 @@ const customElementCode = computed(() => {
     ...(navigation.value ? [`navigation="${navigation.value}"`] : []),
     ...(disabled.value ? ["disabled"] : []),
     ...(loading.value ? ["loading"] : []),
+    ...(loadingText.value !== "Loading" ? [`loading-text="${escaped(loadingText.value)}"`] : []),
   ];
   const content = iconOnly.value
     ? variant.value === "assistant" || navigation.value || expand.value
@@ -81,6 +86,7 @@ const vueCode = computed(() => {
     ...(navigation.value ? [`navigation="${navigation.value}"`] : []),
     ...(disabled.value ? ["disabled"] : []),
     ...(loading.value ? [':loading="true"'] : []),
+    ...(loadingText.value !== "Loading" ? [`loading-text="${escaped(loadingText.value)}"`] : []),
   ];
   const content = iconOnly.value
     ? variant.value === "assistant" || navigation.value || expand.value
@@ -110,6 +116,7 @@ function resetButton() {
   disabled.value = false;
   iconOnly.value = false;
   loading.value = false;
+  loadingText.value = "Loading";
   expand.value = false;
   expanded.value = false;
   onColoredBg.value = false;
@@ -175,6 +182,7 @@ const navigationSelectOptions = [
               :icon-only="iconOnly"
               :disabled="disabled"
               :loading="loading"
+              :loading-text="loadingText"
               :aria-label="ariaLabel || undefined"
               :navigation="navigation || undefined"
               @click="
@@ -199,6 +207,7 @@ const navigationSelectOptions = [
               :icon-only="iconOnly"
               :disabled="disabled"
               :loading="loading"
+              :loading-text="loadingText"
               :aria-label="ariaLabel || undefined"
               :navigation="navigation || undefined"
               @click="
@@ -243,6 +252,12 @@ const navigationSelectOptions = [
                 placeholder="For icon-only buttons"
               />
               <OudsCheckbox v-model="loading" label="loading" />
+              <OudsTextInput
+                v-model="loadingText"
+                outlined
+                label="loading-text"
+                helper-text="Screen-reader announcement while loading. Default: Loading."
+              />
               <OudsCheckbox v-model="expand" label="expand" />
               <OudsCheckbox v-if="expand" v-model="expanded" label="aria-expanded" />
               <OudsCheckbox v-model="onColoredBg" label="on-colored-bg" />
@@ -356,6 +371,15 @@ const navigationSelectOptions = [
               <td><code>boolean</code></td>
               <td><code>false</code></td>
               <td>Shows the indeterminate loading state and disables the button while active.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>loading-text</code></th>
+              <td><code>string</code></td>
+              <td><code>Loading</code></td>
+              <td>
+                Localized, visually hidden status announcement while loading. JavaScript property:
+                <code>loadingText</code>.
+              </td>
             </tr>
           </tbody>
         </table>

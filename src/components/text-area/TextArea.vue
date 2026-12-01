@@ -11,6 +11,7 @@ const {
   errorText = "",
   helperLink = "",
   helperLinkHref = "",
+  helperLinkAria = "on",
   value = "",
   outlined = false,
   disabled = false,
@@ -84,7 +85,7 @@ const textAreaContainerClasses = computed(() => [
       class="link link-small"
     >
       <slot name="helper-link">{{ helperLink }}</slot>
-      <span class="visually-hidden">on</span>
+      <span class="visually-hidden">{{ helperLinkAria }}</span>
     </a>
   </div>
 </template>

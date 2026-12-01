@@ -252,8 +252,12 @@ function updateCustomElementValue(event: Event) {
             label="Helper link URL"
             placeholder="https://example.com/help"
           />
-          <OudsTextInput v-model="helperLinkAria" outlined label="Helper link accessibility text" />
-          <OudsTextInput v-model="loadingText" outlined label="Loading announcement" />
+          <OudsTextInput
+            v-model="helperLinkAria"
+            outlined
+            label="helper-link-aria"
+            helper-text="Hidden text between the helper link and field label. Default: on. Can be empty."
+          />
           <OudsTextInput v-model="prefix" outlined label="Prefix" />
           <OudsTextInput v-model="suffix" outlined label="Suffix" />
         </div>
@@ -264,6 +268,12 @@ function updateCustomElementValue(event: Event) {
           <OudsCheckbox v-model="readonly" label="readonly" />
           <OudsCheckbox v-model="maxWidth" label="max-width" />
           <OudsCheckbox v-model="loading" label="loading" />
+          <OudsTextInput
+            v-model="loadingText"
+            outlined
+            label="loading-text"
+            helper-text="Screen-reader announcement when loading is enabled. Default: Loading."
+          />
           <OudsCheckbox v-model="invalid" label="invalid" />
           <OudsTextInput
             v-model="errorText"
@@ -287,6 +297,11 @@ function updateCustomElementValue(event: Event) {
 
     <section id="api" class="pt-large">
       <h2>Attributes</h2>
+      <p>
+        To translate the text input's screen-reader announcements, set
+        <code>loading-text</code> and <code>helper-link-aria</code>. See the
+        <a href="#localization">localization example</a> below.
+      </p>
       <div>
         <table class="table">
           <thead>
@@ -368,14 +383,20 @@ function updateCustomElementValue(event: Event) {
               <td><code>string</code></td>
               <td><code>on</code></td>
               <td>
-                Localized screen-reader text between the helper link and field label. Can be empty.
+                Hidden text between the helper link text and field label in the link's accessible
+                name. For example, “Help on Email”. Can be empty. JavaScript property:
+                <code>helperLinkAria</code>.
               </td>
             </tr>
             <tr>
               <th scope="row"><code>loading-text</code></th>
               <td><code>string</code></td>
               <td><code>Loading</code></td>
-              <td>Localized status announcement while loading.</td>
+              <td>
+                Hidden <code>role="status"</code> announcement when <code>loading</code> is true,
+                associated with the input through <code>aria-describedby</code>. JavaScript
+                property: <code>loadingText</code>.
+              </td>
             </tr>
             <tr>
               <th scope="row"><code>prefix</code> / <code>suffix</code></th>
@@ -435,6 +456,32 @@ function updateCustomElementValue(event: Event) {
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section id="localization" class="pt-large">
+      <h2>Localization</h2>
+      <p>
+        Both Vue components and custom elements accept <code>loading-text</code> (default:
+        <code>Loading</code>) and <code>helper-link-aria</code> (default: <code>on</code>). These
+        texts are visually hidden and read by assistive technology. In the playground, enable
+        <code>loading</code> to use the loading announcement; provide a helper link text and URL to
+        use the helper link announcement. Changing these texts updates the generated code.
+      </p>
+      <pre><code>&lt;OudsTextInput
+  label="Adresse e-mail"
+  loading
+  loading-text="Chargement"
+  helper-link="En savoir plus"
+  helper-link-href="/aide"
+  helper-link-aria="sur"
+/&gt;</code></pre>
+      <p>
+        For custom elements, use the same attributes on <code>&lt;ouds-text-input&gt;</code>. In
+        JavaScript, the corresponding properties are <code>loadingText</code> and
+        <code>helperLinkAria</code>. This example announces “Chargement” while loading and gives the
+        helper link the accessible name “En savoir plus sur Adresse e-mail”. Set
+        <code>helper-link-aria=""</code> to omit the connecting text.
+      </p>
     </section>
 
     <section id="slots">

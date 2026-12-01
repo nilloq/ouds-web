@@ -20,6 +20,7 @@ const {
   errorText = "",
   helperLink = "",
   helperLinkHref = "",
+  helperLinkAria = "on",
   value = "",
   outlined = false,
   disabled = false,
@@ -27,6 +28,7 @@ const {
   invalid = false,
   maxWidth = false,
   loading = false,
+  loadingText = "Loading",
 } = defineProps<SelectProps>();
 
 const attrs = useAttrs();
@@ -95,7 +97,7 @@ const fieldClasses = computed(() => ["select-input-field", { "loading-indetermin
         <svg viewBox="0 0 40 40" class="loader" aria-hidden="true">
           <circle class="loader-inner" cx="20" cy="20" r="17"></circle>
         </svg>
-        <span :id="loadingId" role="status" class="visually-hidden">Loading</span>
+        <span :id="loadingId" role="status" class="visually-hidden">{{ loadingText }}</span>
       </template>
     </div>
     <p v-if="(helperText || $slots['helper-text']) && !invalid" :id="helperId" class="helper-text">
@@ -112,7 +114,7 @@ const fieldClasses = computed(() => ["select-input-field", { "loading-indetermin
       class="link link-small"
     >
       <slot name="helper-link">{{ helperLink }}</slot>
-      <span class="visually-hidden">on</span>
+      <span class="visually-hidden">{{ helperLinkAria }}</span>
     </a>
   </div>
 </template>

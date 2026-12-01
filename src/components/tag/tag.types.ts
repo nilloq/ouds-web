@@ -10,6 +10,7 @@ export type TagElement = HTMLElement & {
   bullet: boolean;
   disabled: boolean;
   loading: boolean;
+  loadingText: string;
 };
 
 export type TagConstructor = CustomElementConstructor & {

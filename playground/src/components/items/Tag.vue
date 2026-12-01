@@ -26,6 +26,7 @@ const defaults = () => ({
   bullet: false,
   disabled: false,
   loading: false,
+  loadingText: "Loading",
   squared: false,
 });
 const state = reactive(defaults());
@@ -47,6 +48,7 @@ const generatedCode = computed(() => {
     ...(state.bullet ? ["bullet"] : []),
     ...(state.disabled ? ["disabled"] : []),
     ...(state.loading ? ["loading"] : []),
+    ...(state.loadingText !== "Loading" ? [`loading-text="${escaped(state.loadingText)}"`] : []),
     ...(state.squared ? ['class="rounded-none"'] : []),
   ].join(" ");
   const label = escaped(state.label);
@@ -87,6 +89,7 @@ const generatedCode = computed(() => {
             :bullet="state.bullet"
             :disabled="state.disabled"
             :loading="state.loading"
+            :loading-text="state.loadingText"
             :class="{ 'rounded-none': state.squared }"
             >{{ state.label }}</OudsTag
           >
@@ -99,6 +102,7 @@ const generatedCode = computed(() => {
             :bullet="state.bullet"
             :disabled="state.disabled"
             :loading="state.loading"
+            :loading-text="state.loadingText"
             :class="{ 'rounded-none': state.squared }"
             >{{ state.label }}</ouds-tag
           >
@@ -114,6 +118,12 @@ const generatedCode = computed(() => {
           <OudsCheckbox v-model="state.bullet" label="bullet" />
           <OudsCheckbox v-model="state.disabled" label="disabled" />
           <OudsCheckbox v-model="state.loading" label="loading" />
+          <OudsTextInput
+            v-model="state.loadingText"
+            outlined
+            label="loading-text"
+            helper-text="Screen-reader announcement while loading. Default: Loading."
+          />
           <OudsCheckbox v-model="state.squared" label="Squared corners (rounded-none)" />
         </div>
       </template>
@@ -168,6 +178,14 @@ const generatedCode = computed(() => {
             <td>
               Boolean. Replaces the status icon or bullet with an animated loader and an accessible
               loading status.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>loading-text</code></th>
+            <td>Loading</td>
+            <td>
+              String. Localized, visually hidden loading status. JavaScript property:
+              <code>loadingText</code>.
             </td>
           </tr>
         </tbody>

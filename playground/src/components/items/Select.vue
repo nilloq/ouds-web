@@ -16,6 +16,8 @@ const defaults = () => ({
   errorText: "Choose a service to continue.",
   helperLink: "",
   helperLinkHref: "",
+  helperLinkAria: "on",
+  loadingText: "Loading",
   outlined: false,
   disabled: false,
   required: false,
@@ -38,13 +40,23 @@ const booleanControls = [
   "maxWidth",
   "loading",
 ] as const;
-const textControls = ["label", "helperText", "errorText", "helperLink", "helperLinkHref"] as const;
+const textControls = [
+  "label",
+  "helperText",
+  "errorText",
+  "helperLink",
+  "helperLinkHref",
+  "helperLinkAria",
+  "loadingText",
+] as const;
 const labels = {
   label: "Label",
   helperText: "Helper text",
   errorText: "Error text",
   helperLink: "Helper link text",
   helperLinkHref: "Helper link URL",
+  helperLinkAria: "helper-link-aria",
+  loadingText: "loading-text",
 };
 const attributeName = (name: string) =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -56,7 +68,7 @@ const generatedCode = computed(() => {
   const attrs = [
     'id="select-example"',
     ...textControls
-      .filter((name) => state[name])
+      .filter((name) => state[name] || name === "helperLinkAria" || name === "loadingText")
       .map((name) => `${attributeName(name)}="${escaped(state[name])}"`),
     ...booleanControls.filter((name) => state[name]).map(attributeName),
     html ? `value="${escaped(state.value)}"` : 'v-model="value"',
@@ -112,6 +124,8 @@ function updateValue(event: Event) {
           :error-text="state.errorText"
           :helper-link="state.helperLink"
           :helper-link-href="state.helperLinkHref"
+          :helper-link-aria="state.helperLinkAria"
+          :loading-text="state.loadingText"
           :outlined="state.outlined"
           :disabled="state.disabled"
           :required="state.required"
@@ -143,6 +157,8 @@ function updateValue(event: Event) {
           :error-text="state.errorText"
           :helper-link="state.helperLink"
           :helper-link-href="state.helperLinkHref"
+          :helper-link-aria="state.helperLinkAria"
+          :loading-text="state.loadingText"
           :outlined="state.outlined"
           :disabled="state.disabled"
           :required="state.required"
@@ -169,7 +185,7 @@ function updateValue(event: Event) {
       <template #controls>
         <div class="d-flex flex-column gap-small">
           <OudsTextInput
-            v-for="name in textControls"
+            v-for="name in textControls.filter((name) => name !== 'loadingText')"
             :key="name"
             v-model="state[name]"
             outlined
@@ -180,6 +196,12 @@ function updateValue(event: Event) {
             :key="name"
             v-model="state[name]"
             :label="attributeName(name)"
+          />
+          <OudsTextInput
+            v-model="state.loadingText"
+            outlined
+            label="loading-text"
+            helper-text="Screen-reader announcement while loading. Default: Loading."
           />
           <OudsCheckbox v-model="state.leadingIcon" label="Show leading icon" />
           <OudsCheckbox v-model="state.grouped" label="Group options" />
@@ -272,6 +294,22 @@ function updateValue(event: Event) {
             <th scope="row"><code>loading</code></th>
             <td>false</td>
             <td>Boolean. Shows an indeterminate loader and an associated status message.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>loading-text</code></th>
+            <td>Loading</td>
+            <td>
+              String. Localized, visually hidden loading status. JavaScript property:
+              <code>loadingText</code>.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>helper-link-aria</code></th>
+            <td>on</td>
+            <td>
+              String. Hidden text between the helper link and field label. Can be empty. JavaScript
+              property: <code>helperLinkAria</code>.
+            </td>
           </tr>
         </tbody>
       </table>

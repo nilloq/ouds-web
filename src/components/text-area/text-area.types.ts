@@ -5,6 +5,8 @@ export interface TextAreaProps {
   errorText?: string;
   helperLink?: string;
   helperLinkHref?: string;
+  /** Hidden text between the helper link and field label. Defaults to "on". */
+  helperLinkAria?: string;
   value?: string;
   outlined?: boolean;
   disabled?: boolean;
@@ -22,6 +24,7 @@ export type TextAreaElement = HTMLElement & {
   errorText: string;
   helperLink: string;
   helperLinkHref: string;
+  helperLinkAria: string;
   value: string;
   outlined: boolean;
   disabled: boolean;

@@ -9,6 +9,7 @@ export type ButtonElement = HTMLElement & {
   iconOnly: boolean;
   disabled: boolean;
   loading: boolean;
+  loadingText: string;
   expand: boolean;
   onColoredBg: boolean;
   navigation?: ButtonNavigation;
