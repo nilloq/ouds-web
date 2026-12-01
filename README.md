@@ -19,7 +19,7 @@ Vue components and framework-independent custom elements styled with OUDS Web 1.
 
 ## Documentation and examples
 
-The [playground](./playground/) has live examples and documents each component's attributes, slots, and events. Its [getting-started guide](./playground/src/content/get-started.md) covers installation and integration for Vue and custom elements.
+The [playground](https://nilloq.github.io/ouds-web/) has live examples and documents each component's attributes, slots, and events. Its getting-started guide covers installation and integration for Vue and custom elements.
 
 ## Development
 
