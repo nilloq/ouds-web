@@ -27,6 +27,7 @@ export default defineConfig({
       "@nilloq/ouds-web/components/switch": resolve(projectRoot, "src/elements/switch.ts"),
       "@nilloq/ouds-web/components/select": resolve(projectRoot, "src/elements/select.ts"),
       "@nilloq/ouds-web/components/tag": resolve(projectRoot, "src/elements/tag.ts"),
+      "@nilloq/ouds-web/components/chip": resolve(projectRoot, "src/elements/chip.ts"),
       "@nilloq/ouds-web/components/alert": resolve(projectRoot, "src/elements/alert.ts"),
       "@nilloq/ouds-web/components/modal": resolve(projectRoot, "src/elements/modal.ts"),
       "@nilloq/ouds-web/components/badge": resolve(projectRoot, "src/elements/badge.ts"),

@@ -20,6 +20,7 @@ export default defineConfig({
         vue: "src/vue/index.ts",
         "vue-button": "src/vue/button.ts",
         "vue-tag": "src/vue/tag.ts",
+        "vue-chip": "src/vue/chip.ts",
         "vue-badge": "src/vue/badge.ts",
         "vue-alert": "src/vue/alert.ts",
         "vue-modal": "src/vue/modal.ts",

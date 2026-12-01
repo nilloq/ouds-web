@@ -25,6 +25,10 @@
       "types": "./dist/types/tag.d.ts",
       "import": "./dist/tag.js"
     },
+    "./chip": {
+      "types": "./dist/types/chip.d.ts",
+      "import": "./dist/chip.js"
+    },
     "./select": {
       "types": "./dist/types/select.d.ts",
       "import": "./dist/select.js"
@@ -61,6 +65,10 @@
       "types": "./dist/types/elements/tag.d.ts",
       "import": "./dist/elements-tag.js"
     },
+    "./components/chip": {
+      "types": "./dist/types/elements/chip.d.ts",
+      "import": "./dist/elements-chip.js"
+    },
     "./components/select": {
       "types": "./dist/types/elements/select.d.ts",
       "import": "./dist/elements-select.js"
@@ -96,6 +104,10 @@
     "./vue/tag": {
       "types": "./dist/types/vue/tag.d.ts",
       "import": "./dist/vue-tag.js"
+    },
+    "./vue/chip": {
+      "types": "./dist/types/vue/chip.d.ts",
+      "import": "./dist/vue-chip.js"
     },
     "./vue/select": {
       "types": "./dist/types/vue/select.d.ts",

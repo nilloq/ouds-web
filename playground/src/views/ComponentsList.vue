@@ -21,6 +21,11 @@ const components = [
     description: "A control for selecting one or more options from a set.",
   },
   {
+    name: "Chip",
+    path: "/components/chip",
+    description: "A compact filter control or suggestion action.",
+  },
+  {
     name: "Modal",
     path: "/components/modal",
     description: "Modal and fullscreen dialogs with native focus and dismissal behavior.",

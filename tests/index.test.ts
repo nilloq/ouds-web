@@ -1,24 +1,48 @@
 import { expect, test } from "vite-plus/test";
 import {
-  defineOudsModal,
-  OudsModal,
-  defineOudsButton,
-  defineOudsTag,
+  OudsAlert,
+  defineOudsAlert,
+  OudsBadge,
+  defineOudsBadge,
   OudsButton,
-  OudsTag,
+  defineOudsButton,
+  OudsCheckbox,
+  defineOudsCheckbox,
+  OudsChip,
+  defineOudsChip,
+  OudsModal,
+  defineOudsModal,
   OudsRadio,
   defineOudsRadio,
+  OudsSelect,
+  defineOudsSelect,
+  OudsSwitch,
+  defineOudsSwitch,
+  OudsTag,
+  defineOudsTag,
+  OudsTextArea,
+  defineOudsTextArea,
+  OudsTextInput,
+  defineOudsTextInput,
 } from "../src/index.ts";
 
-test("exports the Vue-authored custom elements and registration helpers", () => {
-  expect(typeof OudsModal).toBe("function");
-  expect(defineOudsModal).toBeTypeOf("function");
-  expect(() => defineOudsModal()).not.toThrow();
-  expect(typeof OudsRadio).toBe("function");
-  expect(defineOudsRadio).toBeTypeOf("function");
-  expect(() => defineOudsRadio()).not.toThrow();
-  expect(typeof OudsButton).toBe("function");
-  expect(defineOudsButton).toBeTypeOf("function");
-  expect(typeof OudsTag).toBe("function");
-  expect(defineOudsTag).toBeTypeOf("function");
+const components = [
+  ["alert", OudsAlert, defineOudsAlert],
+  ["badge", OudsBadge, defineOudsBadge],
+  ["button", OudsButton, defineOudsButton],
+  ["checkbox", OudsCheckbox, defineOudsCheckbox],
+  ["chip", OudsChip, defineOudsChip],
+  ["modal", OudsModal, defineOudsModal],
+  ["radio", OudsRadio, defineOudsRadio],
+  ["select", OudsSelect, defineOudsSelect],
+  ["switch", OudsSwitch, defineOudsSwitch],
+  ["tag", OudsTag, defineOudsTag],
+  ["text area", OudsTextArea, defineOudsTextArea],
+  ["text input", OudsTextInput, defineOudsTextInput],
+] as const;
+
+test.each(components)("exports and registers the OUDS %s component", (_, component, define) => {
+  expect(typeof component).toBe("function");
+  expect(define).toBeTypeOf("function");
+  expect(() => define()).not.toThrow();
 });

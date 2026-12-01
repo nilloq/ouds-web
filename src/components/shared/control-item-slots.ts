@@ -24,3 +24,7 @@ export function useControlItemSlots(customElement: boolean): (name: string) => b
   const host = customElement ? useHost() : undefined;
   return (name) => Boolean(slots[name] || (host && lightDomSlots.get(host)?.has(name)));
 }
+
+export function hasCapturedControlItemSlot(host: HTMLElement, name: string): boolean {
+  return lightDomSlots.get(host)?.has(name) ?? false;
+}

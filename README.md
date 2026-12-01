@@ -1,6 +1,6 @@
 # @nilloq/ouds-web
 
-OUDS Web 1.6.0 components available as Vue components and framework-independent Web Components (custom elements). Both APIs provide **Alert**, **Badge**, **Button**, **Modal**, **Tag**, **Checkbox**, **Radio**, **Switch**, **Select**, **Text Input**, and **Text Area**. The playground demonstrates the components.
+OUDS Web 1.6.0 components available as Vue components and framework-independent Web Components (custom elements). Both APIs provide **Alert**, **Badge**, **Button**, **Chip**, **Modal**, **Tag**, **Checkbox**, **Radio**, **Switch**, **Select**, **Text Input**, and **Text Area**. The playground demonstrates the components.
 
 ## Vue components
 
@@ -67,7 +67,7 @@ import "@nilloq/ouds-web";
 <ouds-button>Continue</ouds-button>
 ```
 
-The same pattern applies to the other elements: `<ouds-modal>`, `<ouds-alert>`, `<ouds-badge>`, `<ouds-tag>`, `<ouds-checkbox>`, `<ouds-radio>`, `<ouds-switch>`, `<ouds-select>`, `<ouds-text-input>`, and `<ouds-text-area>`. Without a bundler, load the published ES module directly:
+The same pattern applies to the other elements: `<ouds-modal>`, `<ouds-alert>`, `<ouds-badge>`, `<ouds-chip>`, `<ouds-tag>`, `<ouds-checkbox>`, `<ouds-radio>`, `<ouds-switch>`, `<ouds-select>`, `<ouds-text-input>`, and `<ouds-text-area>`. Without a bundler, load the published ES module directly:
 
 ```html
 <script
@@ -84,7 +84,28 @@ import { defineOudsButton } from "@nilloq/ouds-web/button";
 defineOudsButton();
 ```
 
-The subpath exports the component constructor and types without registering it automatically. The same subpath pattern is available for `modal`, `alert`, `badge`, `tag`, `checkbox`, `radio`, `switch`, `select`, `text-input`, and `text-area`; the corresponding `components/…` subpaths are equivalent.
+The subpath exports the component constructor and types without registering it automatically. The same subpath pattern is available for `modal`, `alert`, `badge`, `chip`, `tag`, `checkbox`, `radio`, `switch`, `select`, `text-input`, and `text-area`; the corresponding `components/…` subpaths are equivalent.
+
+## Chips
+
+Place chips inside a named `ul.chips-container`. Filter chips use a native checkbox by default; set `input-type="radio"` and share a `name` for a single-choice group. Suggestion chips render buttons. The `icon` slot appears after filter text and before suggestion text. For an icon-only chip, set `icon-only` and provide an accessible `label`.
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { OudsChip } from "@nilloq/ouds-web/vue";
+
+const selected = ref(false);
+</script>
+
+<template>
+  <ul class="chips-container" aria-label="Filter by">
+    <OudsChip v-model="selected" label="Apple" />
+  </ul>
+</template>
+```
+
+Use `<ouds-chip label="Apple">` inside the same list for the custom-element API. Its `checked` property tracks user selection, and it emits `change` and `update:checked` for filter changes. Both APIs forward native control attributes such as `aria-label` to the input or button.
 
 ## Modal dialogs
 

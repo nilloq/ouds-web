@@ -28,6 +28,11 @@ import CodeDisplayMode from "./CodeDisplayMode.vue";
         </RouterLink>
       </li>
       <li>
+        <RouterLink to="/components/chip" class="list-group-item list-group-item-action">
+          Chip
+        </RouterLink>
+      </li>
+      <li>
         <RouterLink to="/components/modal" class="list-group-item list-group-item-action"
           >Modal</RouterLink
         >
