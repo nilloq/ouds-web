@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: publish-npm
@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout release tag
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -34,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Set npm version for staged publishing
+        run: npm install --global npm@11.15.0
+
       - name: Build package
         run: pnpm run build
 
@@ -41,3 +46,8 @@ jobs:
         run: npm stage publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create draft GitHub release with changelog
+        run: npx --yes changelogithub@0.12 --draft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
