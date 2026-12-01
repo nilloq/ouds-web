@@ -18,6 +18,20 @@ import { OudsButton } from "@nilloq/ouds-web/vue";
 
 Use the same pattern for the other components by importing their `Ouds…` component from the Vue entry point. For individual imports, use the matching subpath, such as `@nilloq/ouds-web/vue/button` or `@nilloq/ouds-web/vue/select`. Vue is an optional peer dependency, required only when using this API. Load OUDS Web CSS in the consuming app.
 
+Text inputs accept `loadingText` (default `"Loading"`) and `helperLinkAria` (default `"on"`) to localize their screen-reader text. Use `loading-text` and `helper-link-aria` in templates or custom-element attributes. This hidden text connects the helper link text to the field label and can be an empty string.
+
+```html
+<OudsTextInput
+  v-model="email"
+  label="Adresse e-mail"
+  loading
+  loading-text="Chargement"
+  helper-link="En savoir plus"
+  helper-link-href="/aide"
+  helper-link-aria="sur"
+/>
+```
+
 The Vue form components (`OudsTextInput`, `OudsTextArea`, `OudsSelect`, `OudsCheckbox`, `OudsRadio`, and `OudsSwitch`) declare their field props. Text inputs, text areas, and selects include `label`, `invalid`, `error-text`, and `outlined` (`loading` is available on `OudsTextInput` and `OudsSelect`). Native form control attributes are also typed and forwarded. Enable `"vueCompilerOptions": { "strictTemplates": true }` in your app's TypeScript configuration to catch unknown props such as `:eror-text` during Vue/Nuxt type checking.
 
 For all Vue form components listed above, `class` and `style` apply to the outer wrapper. Other attributes, including `id`, `name`, and ARIA attributes, are forwarded to the native control.

@@ -11,6 +11,7 @@ const {
   errorText = "",
   helperLink = "",
   helperLinkHref = "",
+  helperLinkAria = "on",
   prefix = "",
   suffix = "",
   value = "",
@@ -22,6 +23,7 @@ const {
   invalid = false,
   maxWidth = false,
   loading = false,
+  loadingText = "Loading",
 } = defineProps<TextInputProps>();
 
 const attrs = useAttrs();
@@ -111,7 +113,7 @@ const textInputFieldClasses = computed(() => [
         >
           <circle class="loader-inner" cx="20" cy="20" r="17"></circle>
         </svg>
-        <span :id="loadingId" role="status" class="visually-hidden">Loading</span>
+        <span :id="loadingId" role="status" class="visually-hidden">{{ loadingText }}</span>
       </template>
       <slot v-else name="trailing-action" :disabled="disabled || readonly" />
     </div>
@@ -129,7 +131,7 @@ const textInputFieldClasses = computed(() => [
       class="link link-small"
     >
       <slot name="helper-link">{{ helperLink }}</slot>
-      <span class="visually-hidden">on</span>
+      <span class="visually-hidden">{{ helperLinkAria }}</span>
     </a>
   </div>
 </template>

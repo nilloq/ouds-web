@@ -16,6 +16,8 @@ const helperText = ref("Please enter a valid email address to receive updates");
 const errorText = ref("");
 const helperLink = ref("");
 const helperLinkHref = ref("");
+const helperLinkAria = ref("on");
+const loadingText = ref("Loading");
 const prefix = ref("");
 const suffix = ref("");
 const type = ref("text");
@@ -44,6 +46,8 @@ function reset() {
   errorText.value = "";
   helperLink.value = "";
   helperLinkHref.value = "";
+  helperLinkAria.value = "on";
+  loadingText.value = "Loading";
   prefix.value = "";
   suffix.value = "";
   type.value = "text";
@@ -84,6 +88,10 @@ const generatedCode = computed(() => {
     ...(errorText.value ? [`error-text="${escaped(errorText.value)}"`] : []),
     ...(helperLink.value ? [`helper-link="${escaped(helperLink.value)}"`] : []),
     ...(helperLinkHref.value ? [`helper-link-href="${escaped(helperLinkHref.value)}"`] : []),
+    ...(helperLinkAria.value !== "on"
+      ? [`helper-link-aria="${escaped(helperLinkAria.value)}"`]
+      : []),
+    ...(loadingText.value !== "Loading" ? [`loading-text="${escaped(loadingText.value)}"`] : []),
     ...(prefix.value ? [`prefix="${escaped(prefix.value)}"`] : []),
     ...(suffix.value ? [`suffix="${escaped(suffix.value)}"`] : []),
     ...(type.value !== "text" ? [`type="${type.value}"`] : []),
@@ -143,6 +151,8 @@ function updateCustomElementValue(event: Event) {
           :error-text="errorText"
           :helper-link="helperLink"
           :helper-link-href="helperLinkHref"
+          :helper-link-aria="helperLinkAria"
+          :loading-text="loadingText"
           :prefix="prefix"
           :suffix="suffix"
           :type="type"
@@ -177,6 +187,8 @@ function updateCustomElementValue(event: Event) {
           :error-text="errorText"
           :helper-link="helperLink"
           :helper-link-href="helperLinkHref"
+          :helper-link-aria="helperLinkAria"
+          :loading-text="loadingText"
           :prefix.attr="prefix"
           :suffix="suffix"
           :type="type"
@@ -240,6 +252,8 @@ function updateCustomElementValue(event: Event) {
             label="Helper link URL"
             placeholder="https://example.com/help"
           />
+          <OudsTextInput v-model="helperLinkAria" outlined label="Helper link accessibility text" />
+          <OudsTextInput v-model="loadingText" outlined label="Loading announcement" />
           <OudsTextInput v-model="prefix" outlined label="Prefix" />
           <OudsTextInput v-model="suffix" outlined label="Suffix" />
         </div>
@@ -348,6 +362,20 @@ function updateCustomElementValue(event: Event) {
               <td>
                 URL for the helper link. The link is shown when both its URL and text are provided.
               </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>helper-link-aria</code></th>
+              <td><code>string</code></td>
+              <td><code>on</code></td>
+              <td>
+                Localized screen-reader text between the helper link and field label. Can be empty.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>loading-text</code></th>
+              <td><code>string</code></td>
+              <td><code>Loading</code></td>
+              <td>Localized status announcement while loading.</td>
             </tr>
             <tr>
               <th scope="row"><code>prefix</code> / <code>suffix</code></th>

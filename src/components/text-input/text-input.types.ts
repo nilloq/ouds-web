@@ -6,6 +6,8 @@ export interface TextInputProps {
   errorText?: string;
   helperLink?: string;
   helperLinkHref?: string;
+  /** Hidden screen-reader text between the helper link and field label. Defaults to "on". */
+  helperLinkAria?: string;
   suffix?: string;
   value?: string;
   type?: string;
@@ -16,6 +18,8 @@ export interface TextInputProps {
   invalid?: boolean;
   maxWidth?: boolean;
   loading?: boolean;
+  /** Screen-reader loading announcement. Defaults to "Loading". */
+  loadingText?: string;
 }
 
 export type TextInputElement = HTMLElement & {
@@ -26,6 +30,7 @@ export type TextInputElement = HTMLElement & {
   errorText: string;
   helperLink: string;
   helperLinkHref: string;
+  helperLinkAria: string;
   prefix: string;
   suffix: string;
   value: string;
@@ -37,6 +42,7 @@ export type TextInputElement = HTMLElement & {
   invalid: boolean;
   maxWidth: boolean;
   loading: boolean;
+  loadingText: string;
 };
 
 export type TextInputConstructor = CustomElementConstructor & {
