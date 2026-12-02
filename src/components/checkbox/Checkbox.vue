@@ -117,9 +117,7 @@ watchEffect(() => {
         class="control-item-indicator"
         v-bind="indicatorBindings()"
       />
-      <span :id="labelId" class="visually-hidden"
-        ><slot name="label">{{ label }}</slot></span
-      >
+      <span :id="labelId" class="visually-hidden"><slot name="label">{{ label }}</slot></span>
     </template>
     <template v-else>
       <div class="control-item-assets-container">

@@ -34,8 +34,6 @@ const badgeClasses = computed(() => [
     <slot v-else name="icon">
       <span v-if="statusIcon && functional" class="badge-status-icon" aria-hidden="true"></span>
     </slot>
-    <span class="visually-hidden"
-      >{{ hasCount ? " " : "" }}<slot>{{ label }}</slot></span
-    >
+    <span class="visually-hidden">{{ hasCount ? " " : "" }}<slot>{{ label }}</slot></span>
   </span>
 </template>

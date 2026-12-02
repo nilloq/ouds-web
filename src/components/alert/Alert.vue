@@ -45,8 +45,7 @@ function dismiss() {
       <span v-if="!functional && !hasSlot('icon') && iconLabel" class="visually-hidden">{{
         iconLabel + " "
       }}</span
-      ><slot v-if="hasSlot('default')">{{ label }}</slot
-      ><template v-else>{{ label }}</template>
+      ><slot v-if="hasSlot('default')">{{ label }}</slot><template v-else>{{ label }}</template>
     </p>
     <div v-else class="alert-container">
       <div class="alert-text-container">
@@ -54,8 +53,7 @@ function dismiss() {
           <span v-if="!functional && !hasSlot('icon') && iconLabel" class="visually-hidden">{{
             iconLabel + " "
           }}</span
-          ><slot v-if="hasSlot('default')">{{ label }}</slot
-          ><template v-else>{{ label }}</template>
+          ><slot v-if="hasSlot('default')">{{ label }}</slot><template v-else>{{ label }}</template>
         </p>
         <p v-if="description || hasSlot('description')">
           <slot name="description">{{ description }}</slot>
