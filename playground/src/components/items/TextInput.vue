@@ -33,10 +33,12 @@ const showTrailingAction = ref(false);
 // Avoid a literal closing tag here so it cannot terminate this SFC script block early.
 const scriptCloseTag = "</scr" + "ipt>";
 
-const typeOptions = ["text", "email", "password", "search", "tel", "url", "number"].map((item) => ({
-  label: item,
-  value: item,
-}));
+const typeOptions = ["text", "email", "password", "search", "tel", "url", "number", "date"].map(
+  (item) => ({
+    label: item,
+    value: item,
+  }),
+);
 
 function reset() {
   value.value = "";
