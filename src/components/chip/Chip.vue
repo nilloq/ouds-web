@@ -24,7 +24,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const generatedId = useId();
 const elementId = inject(chipElementIdKey, undefined);
-const host = useHost();
+const host = elementId ? useHost() : undefined;
 const slots = useSlots();
 function hasLabelSlot() {
   return elementId && host ? hasCapturedControlItemSlot(host, "default") : Boolean(slots.default);
