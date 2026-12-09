@@ -11,6 +11,7 @@ export type TagElement = HTMLElement & {
   disabled: boolean;
   loading: boolean;
   loadingText: string;
+  removeText: string;
 };
 
 export type TagConstructor = CustomElementConstructor & {

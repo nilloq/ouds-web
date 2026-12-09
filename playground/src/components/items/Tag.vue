@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import OudsDocumentationLink from "../ui/OudsDocumentationLink.vue";
-import { computed, reactive } from "vue";
+import { computed, nextTick, reactive, useTemplateRef } from "vue";
 import {
   OudsTag,
   OudsSelect,
@@ -27,9 +27,13 @@ const defaults = () => ({
   disabled: false,
   loading: false,
   loadingText: "Loading",
+  removeText: "Remove this tag",
   squared: false,
+  removed: false,
 });
 const state = reactive(defaults());
+const preview = useTemplateRef<HTMLParagraphElement>("tagPreview");
+const input = computed(() => state.variant === "input");
 const categorical = computed(() => state.variant.startsWith("categorical-"));
 const functional = computed(() =>
   ["positive", "info", "warning", "negative"].includes(state.variant),
@@ -42,14 +46,19 @@ const scriptCloseTag = "</scr" + "ipt>";
 const generatedCode = computed(() => {
   const attrs = [
     `variant="${state.variant}"`,
-    `size="${state.size}"`,
-    ...(state.muted && !categorical.value ? ["muted"] : []),
+    ...(!input.value ? [`size="${state.size}"`] : []),
+    ...(state.muted && !categorical.value && !input.value ? ["muted"] : []),
     ...(state.statusIcon && functional.value ? ["status-icon"] : []),
-    ...(state.bullet ? ["bullet"] : []),
+    ...(state.bullet && !input.value ? ["bullet"] : []),
     ...(state.disabled ? ["disabled"] : []),
-    ...(state.loading ? ["loading"] : []),
-    ...(state.loadingText !== "Loading" ? [`loading-text="${escaped(state.loadingText)}"`] : []),
-    ...(state.squared ? ['class="rounded-none"'] : []),
+    ...(state.loading && !input.value ? ["loading"] : []),
+    ...(!input.value && state.loadingText !== "Loading"
+      ? [`loading-text="${escaped(state.loadingText)}"`]
+      : []),
+    ...(input.value && state.removeText !== "Remove this tag"
+      ? [`remove-text="${escaped(state.removeText)}"`]
+      : []),
+    ...(state.squared && !input.value ? ['class="rounded-none"'] : []),
   ].join(" ");
   const label = escaped(state.label);
   if (codeDisplayMode.value === "html") {
@@ -57,6 +66,13 @@ const generatedCode = computed(() => {
   }
   return `<script setup>\nimport { OudsTag } from "@nilloq/ouds-web/vue";\n${scriptCloseTag}\n\n<template>\n  <p><OudsTag ${attrs}>${label}</OudsTag></p>\n</template>`;
 });
+
+async function setPreviewRemoved(removed: boolean) {
+  if (!input.value) return;
+  state.removed = removed;
+  await nextTick();
+  preview.value?.querySelector("button")?.focus();
+}
 </script>
 
 <template>
@@ -69,7 +85,7 @@ const generatedCode = computed(() => {
         <h1 class="mb-none">Tag</h1>
         <OudsDocumentationLink component="tags" label="Tag" />
       </div>
-      <p>Display a status or category with a non-interactive tag.</p>
+      <p>Display a status or category, or let users remove a selected value with an input tag.</p>
     </header>
     <ComponentPlayground
       title="Tag"
@@ -79,9 +95,17 @@ const generatedCode = computed(() => {
       @reset="Object.assign(state, defaults())"
     >
       <template #preview>
-        <p class="d-flex justify-content-center mb-none">
+        <p ref="tagPreview" class="d-flex justify-content-center mb-none">
+          <button
+            v-if="input && state.removed"
+            type="button"
+            class="btn btn-default"
+            @click="setPreviewRemoved(false)"
+          >
+            Restore tag
+          </button>
           <OudsTag
-            v-if="codeDisplayMode === 'vue'"
+            v-else-if="codeDisplayMode === 'vue'"
             :variant="state.variant"
             :size="state.size"
             :muted="state.muted"
@@ -90,7 +114,9 @@ const generatedCode = computed(() => {
             :disabled="state.disabled"
             :loading="state.loading"
             :loading-text="state.loadingText"
-            :class="{ 'rounded-none': state.squared }"
+            :remove-text="state.removeText"
+            :class="{ 'rounded-none': state.squared && !input }"
+            @click="setPreviewRemoved(true)"
             >{{ state.label }}</OudsTag
           >
           <ouds-tag
@@ -103,7 +129,9 @@ const generatedCode = computed(() => {
             :disabled="state.disabled"
             :loading="state.loading"
             :loading-text="state.loadingText"
-            :class="{ 'rounded-none': state.squared }"
+            :remove-text="state.removeText"
+            :class="{ 'rounded-none': state.squared && !input }"
+            @click="setPreviewRemoved(true)"
             >{{ state.label }}</ouds-tag
           >
         </p>
@@ -112,19 +140,28 @@ const generatedCode = computed(() => {
         <div class="d-flex flex-column gap-small">
           <OudsTextInput v-model="state.label" outlined label="Label" />
           <OudsSelect v-model="state.variant" outlined label="Variant" :options="variantOptions" />
-          <OudsSelect v-model="state.size" outlined label="Size" :options="sizeOptions" />
-          <OudsCheckbox v-model="state.muted" :disabled="categorical" label="muted" />
-          <OudsCheckbox v-model="state.statusIcon" :disabled="!functional" label="status-icon" />
-          <OudsCheckbox v-model="state.bullet" label="bullet" />
           <OudsCheckbox v-model="state.disabled" label="disabled" />
-          <OudsCheckbox v-model="state.loading" label="loading" />
           <OudsTextInput
-            v-model="state.loadingText"
+            v-if="input"
+            v-model="state.removeText"
             outlined
-            label="loading-text"
-            helper-text="Screen-reader announcement while loading. Default: Loading."
+            label="remove-text"
+            helper-text="Screen-reader text describing the removal action."
           />
-          <OudsCheckbox v-model="state.squared" label="Squared corners (rounded-none)" />
+          <template v-else>
+            <OudsSelect v-model="state.size" outlined label="Size" :options="sizeOptions" />
+            <OudsCheckbox v-model="state.muted" :disabled="categorical" label="muted" />
+            <OudsCheckbox v-model="state.statusIcon" :disabled="!functional" label="status-icon" />
+            <OudsCheckbox v-model="state.bullet" label="bullet" />
+            <OudsCheckbox v-model="state.loading" label="loading" />
+            <OudsTextInput
+              v-model="state.loadingText"
+              outlined
+              label="loading-text"
+              helper-text="Screen-reader announcement while loading. Default: Loading."
+            />
+            <OudsCheckbox v-model="state.squared" label="Squared corners (rounded-none)" />
+          </template>
         </div>
       </template>
     </ComponentPlayground>
@@ -147,45 +184,49 @@ const generatedCode = computed(() => {
           <tr>
             <th scope="row"><code>size</code></th>
             <td>medium</td>
-            <td>{{ tagSizes.join(" | ") }}</td>
+            <td>{{ tagSizes.join(" | ") }}. Applies to display tags.</td>
           </tr>
           <tr>
             <th scope="row"><code>muted</code></th>
             <td>false</td>
-            <td>Boolean. Secondary appearance. Ignored for categorical tags.</td>
+            <td>Boolean. Secondary appearance for standard display tags.</td>
           </tr>
           <tr>
             <th scope="row"><code>status-icon</code></th>
             <td>false</td>
-            <td>
-              Boolean. Dedicated icon for positive, info, warning, and negative variants. Ignored
-              for neutral, accent, and categorical tags.
-            </td>
+            <td>Boolean. Dedicated icon for positive, info, warning, and negative variants.</td>
           </tr>
           <tr>
             <th scope="row"><code>bullet</code></th>
             <td>false</td>
-            <td>Boolean. Shows a decorative bullet unless a functional status icon is shown.</td>
+            <td>Boolean. Shows a decorative bullet on display tags without a status icon.</td>
           </tr>
           <tr>
             <th scope="row"><code>disabled</code></th>
             <td>false</td>
-            <td>Boolean. Applies the OUDS disabled appearance to this display-only tag.</td>
+            <td>Boolean. Disables the input tag button or dims a display tag.</td>
           </tr>
           <tr>
             <th scope="row"><code>loading</code></th>
             <td>false</td>
             <td>
-              Boolean. Replaces the status icon or bullet with an animated loader and an accessible
-              loading status.
+              Boolean. Shows an animated loader and accessible loading status on display tags.
             </td>
           </tr>
           <tr>
             <th scope="row"><code>loading-text</code></th>
             <td>Loading</td>
             <td>
-              String. Localized, visually hidden loading status. JavaScript property:
+              Localized, visually hidden loading status. The JavaScript property is
               <code>loadingText</code>.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>remove-text</code></th>
+            <td>Remove this tag</td>
+            <td>
+              Localized, visually hidden action text appended to the input tag label. The JavaScript
+              property is <code>removeText</code>.
             </td>
           </tr>
         </tbody>
@@ -197,7 +238,7 @@ const generatedCode = computed(() => {
     </section>
     <section id="events">
       <h2>Events</h2>
-      <p>The tag does not emit custom events.</p>
+      <p>Handle the input tag’s native <code>click</code> event to remove the selected value.</p>
     </section>
   </main>
 </template>

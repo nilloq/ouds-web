@@ -10,6 +10,7 @@ export const tagVariants = [
   "categorical-3",
   "categorical-4",
   "categorical-5",
+  "input",
 ] as const;
 export const tagSizes = ["medium", "small"] as const;
 
