@@ -305,8 +305,8 @@ const generatedCode = computed(() => {
               <td><code>string</code></td>
               <td><code>empty string</code></td>
               <td>
-                Supporting text in the body, linked with <code>aria-describedby</code>. Overridden
-                by the <code>description</code> slot.
+                Supporting text rendered in the body and linked with
+                <code>aria-describedby</code>.
               </td>
             </tr>
             <tr>
@@ -504,13 +504,6 @@ const generatedCode = computed(() => {
             <tr>
               <th scope="row"><code>subtitle</code></th>
               <td>Replaces the subtitle text above the title.</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>description</code></th>
-              <td>
-                Replaces the supporting description text and retains its accessible description
-                association.
-              </td>
             </tr>
             <tr>
               <th scope="row"><code>icon</code></th>

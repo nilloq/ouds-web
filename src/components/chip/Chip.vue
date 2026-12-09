@@ -6,21 +6,23 @@ import type { ChipProps } from "./chip.types.js";
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<ChipProps>(), {
-  variant: "filter",
-  inputType: "checkbox",
-  label: "Chip",
-  ariaLabel: "",
-  checked: false,
-  disabled: false,
-  name: "",
-  value: "",
-  iconOnly: false,
-});
+const {
+  variant = "filter",
+  inputType = "checkbox",
+  label = "Chip",
+  ariaLabel = "",
+  checked = false,
+  disabled = false,
+  name = "",
+  value = "",
+  iconOnly = false,
+} = defineProps<ChipProps>();
+
 const emit = defineEmits<{
   change: [event: Event];
   "update:checked": [checked: boolean];
 }>();
+
 const attrs = useAttrs();
 const generatedId = useId();
 const elementId = inject(chipElementIdKey, undefined);
@@ -32,9 +34,9 @@ function hasLabelSlot() {
 const inputId = toRef(() =>
   elementId ? `${attrs.id || elementId}-input` : String(attrs.id || `ouds-chip-${generatedId}`),
 );
-const currentChecked = ref(props.checked);
+const currentChecked = ref(checked);
 watch(
-  () => props.checked,
+  () => checked,
   (value) => {
     currentChecked.value = value;
   },

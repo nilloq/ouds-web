@@ -15,46 +15,43 @@ import { useControlItemSlots } from "../shared/control-item-slots.js";
 import type { ModalType, ModalSize, ModalVariant, ModalHeadingLevel } from "./modal.types.js";
 
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(
-  defineProps<{
-    open?: boolean;
-    label?: string;
-    description?: string;
-    subtitle?: string;
-    headingLevel?: ModalHeadingLevel;
-    type?: ModalType;
-    size?: ModalSize;
-    variant?: ModalVariant;
-    iconLabel?: string;
-    fixedHeight?: boolean;
-    nonBlurred?: boolean;
-    stickyActions?: boolean;
-    horizontalActions?: boolean;
-    dismissible?: boolean;
-    closeLabel?: string;
-    closeOnEscape?: boolean;
-    closeOnBackdrop?: boolean;
-  }>(),
-  {
-    open: false,
-    label: "Dialog",
-    description: "",
-    subtitle: "",
-    headingLevel: "h2",
-    type: "dialog",
-    size: "default",
-    variant: "neutral",
-    iconLabel: "",
-    fixedHeight: false,
-    nonBlurred: false,
-    stickyActions: false,
-    horizontalActions: false,
-    dismissible: true,
-    closeLabel: "Close dialog",
-    closeOnEscape: true,
-    closeOnBackdrop: false,
-  },
-);
+const {
+  open = false,
+  label = "Dialog",
+  description = "",
+  subtitle = "",
+  headingLevel = "h2",
+  type = "dialog",
+  size = "default",
+  variant = "neutral",
+  iconLabel = "",
+  fixedHeight = false,
+  nonBlurred = false,
+  stickyActions = false,
+  horizontalActions = false,
+  dismissible = true,
+  closeLabel = "Close dialog",
+  closeOnEscape = true,
+  closeOnBackdrop = false,
+} = defineProps<{
+  open?: boolean;
+  label?: string;
+  description?: string;
+  subtitle?: string;
+  headingLevel?: ModalHeadingLevel;
+  type?: ModalType;
+  size?: ModalSize;
+  variant?: ModalVariant;
+  iconLabel?: string;
+  fixedHeight?: boolean;
+  nonBlurred?: boolean;
+  stickyActions?: boolean;
+  horizontalActions?: boolean;
+  dismissible?: boolean;
+  closeLabel?: string;
+  closeOnEscape?: boolean;
+  closeOnBackdrop?: boolean;
+}>();
 const emit = defineEmits<{
   "update:open": [open: boolean];
   show: [];
@@ -71,20 +68,17 @@ const titleId = computed(() => `${elementId || `ouds-modal-${generatedId}`}-titl
 const descriptionId = computed(() => `${elementId || `ouds-modal-${generatedId}`}-description`);
 const statusLabel = computed(
   () =>
-    props.iconLabel ||
+    iconLabel ||
     {
       neutral: "",
       negative: "Error",
       positive: "Success",
       info: "Information",
       warning: "Warning",
-    }[props.variant],
+    }[variant],
 );
 function stickyFooter() {
-  return (
-    props.stickyActions &&
-    Boolean(props.description || hasSlot("description") || hasSlot("default"))
-  );
+  return stickyActions && Boolean(description || hasSlot("default"));
 }
 let active = false;
 let backdropPointerDown = false;
@@ -114,7 +108,7 @@ function close(returnValue?: string) {
   finishClose();
 }
 function cancel(event: Event) {
-  if (!props.closeOnEscape) event.preventDefault();
+  if (!closeOnEscape) event.preventDefault();
   if (host) {
     // Vue custom-element emits are not cancellable; bridge this native event explicitly.
     const forwarded = new CustomEvent("cancel", { detail: [event], cancelable: true });
@@ -133,11 +127,11 @@ function outside(event: MouseEvent) {
   );
 }
 function backdropClick(event: MouseEvent) {
-  if (props.closeOnBackdrop && backdropPointerDown && outside(event)) close();
+  if (closeOnBackdrop && backdropPointerDown && outside(event)) close();
   backdropPointerDown = false;
 }
 watch(
-  () => props.open,
+  () => open,
   (value) => {
     if (value) showModal();
     else close();
@@ -145,7 +139,7 @@ watch(
   { flush: "post" },
 );
 onMounted(() => {
-  if (props.open) showModal();
+  if (open) showModal();
 });
 onBeforeUnmount(() => {
   // Release the top layer without emitting application events during teardown.
@@ -175,8 +169,7 @@ defineExpose({ showModal, close });
     ]"
     :aria-labelledby="(attrs['aria-labelledby'] as string) || titleId"
     :aria-describedby="
-      (attrs['aria-describedby'] as string) ||
-      (description || hasSlot('description') ? descriptionId : undefined)
+      (attrs['aria-describedby'] as string) || (description ? descriptionId : undefined)
     "
     @cancel="cancel"
     @close="finishClose"
@@ -208,13 +201,8 @@ defineExpose({ showModal, close });
         @click="close()"
       />
     </div>
-    <div
-      class="modal-body"
-      :class="{ 'pt-large': !description && !hasSlot('description') && hasSlot('default') }"
-    >
-      <p v-if="description || hasSlot('description')" :id="descriptionId">
-        <slot name="description">{{ description }}</slot>
-      </p>
+    <div class="modal-body">
+      <p v-if="description" :id="descriptionId">{{ description }}</p>
       <slot />
       <div
         v-if="hasSlot('actions') && !stickyFooter()"
